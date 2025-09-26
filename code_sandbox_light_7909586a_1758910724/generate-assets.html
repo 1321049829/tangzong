@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>生成游戏素材</title>
+</head>
+<body>
+    <h1>生成游戏素材</h1>
+    <p>右键保存下面的图片到 assets 文件夹</p>
+    
+    <div>
+        <h3>背景图层</h3>
+        <canvas id="bg_far" width="1280" height="720"></canvas>
+        <canvas id="bg_mid" width="1280" height="720"></canvas>
+        <canvas id="bg_near" width="1280" height="720"></canvas>
+    </div>
+    
+    <div>
+        <h3>子弹</h3>
+        <canvas id="bullet_pistol" width="20" height="10"></canvas>
+        <canvas id="bullet_lmg" width="15" height="8"></canvas>
+    </div>
+    
+    <script>
+        // 生成远景背景
+        const bgFar = document.getElementById('bg_far').getContext('2d');
+        // 天空渐变
+        const skyGradient = bgFar.createLinearGradient(0, 0, 0, 720);
+        skyGradient.addColorStop(0, '#87CEEB');
+        skyGradient.addColorStop(0.6, '#FFE5B4');
+        skyGradient.addColorStop(1, '#FFD4A3');
+        bgFar.fillStyle = skyGradient;
+        bgFar.fillRect(0, 0, 1280, 720);
+        
+        // 太阳
+        bgFar.fillStyle = '#FFD700';
+        bgFar.shadowBlur = 50;
+        bgFar.shadowColor = '#FFD700';
+        bgFar.beginPath();
+        bgFar.arc(1000, 150, 60, 0, Math.PI * 2);
+        bgFar.fill();
+        bgFar.shadowBlur = 0;
+        
+        // 金字塔
+        bgFar.fillStyle = '#D2691E';
+        bgFar.beginPath();
+        bgFar.moveTo(200, 500);
+        bgFar.lineTo(400, 200);
+        bgFar.lineTo(600, 500);
+        bgFar.closePath();
+        bgFar.fill();
+        
+        // 金字塔阴影
+        bgFar.fillStyle = '#A0522D';
+        bgFar.beginPath();
+        bgFar.moveTo(400, 200);
+        bgFar.lineTo(600, 500);
+        bgFar.lineTo(500, 500);
+        bgFar.closePath();
+        bgFar.fill();
+        
+        // 生成中景背景
+        const bgMid = document.getElementById('bg_mid').getContext('2d');
+        bgMid.fillStyle = 'rgba(0,0,0,0)'; // 透明背景
+        bgMid.fillRect(0, 0, 1280, 720);
+        
+        // 沙丘
+        bgMid.fillStyle = '#DEB887';
+        bgMid.beginPath();
+        bgMid.moveTo(0, 450);
+        for (let i = 0; i <= 1280; i += 100) {
+            bgMid.quadraticCurveTo(i + 50, 400, i + 100, 450);
+        }
+        bgMid.lineTo(1280, 720);
+        bgMid.lineTo(0, 720);
+        bgMid.closePath();
+        bgMid.fill();
+        
+        // 生成近景背景
+        const bgNear = document.getElementById('bg_near').getContext('2d');
+        bgNear.fillStyle = 'rgba(0,0,0,0)'; // 透明背景
+        bgNear.fillRect(0, 0, 1280, 720);
+        
+        // 地面
+        bgNear.fillStyle = '#D2B48C';
+        bgNear.fillRect(0, 550, 1280, 170);
+        
+        // 地面纹理
+        bgNear.strokeStyle = '#A0522D';
+        bgNear.lineWidth = 2;
+        for (let i = 0; i < 1280; i += 40) {
+            bgNear.beginPath();
+            bgNear.moveTo(i, 550);
+            bgNear.lineTo(i + 20, 720);
+            bgNear.stroke();
+        }
+        
+        // 生成手枪子弹
+        const bulletPistol = document.getElementById('bullet_pistol').getContext('2d');
+        const pistolGradient = bulletPistol.createLinearGradient(0, 0, 20, 0);
+        pistolGradient.addColorStop(0, '#FFD700');
+        pistolGradient.addColorStop(1, '#FFA500');
+        bulletPistol.fillStyle = pistolGradient;
+        bulletPistol.fillRect(0, 2, 20, 6);
+        // 子弹头
+        bulletPistol.beginPath();
+        bulletPistol.arc(20, 5, 5, -Math.PI/2, Math.PI/2);
+        bulletPistol.fill();
+        
+        // 生成机关枪子弹
+        const bulletLmg = document.getElementById('bullet_lmg').getContext('2d');
+        const lmgGradient = bulletLmg.createLinearGradient(0, 0, 15, 0);
+        lmgGradient.addColorStop(0, '#FF6600');
+        lmgGradient.addColorStop(1, '#FF0000');
+        bulletLmg.fillStyle = lmgGradient;
+        bulletLmg.fillRect(0, 2, 15, 4);
+        // 子弹头
+        bulletLmg.beginPath();
+        bulletLmg.arc(15, 4, 4, -Math.PI/2, Math.PI/2);
+        bulletLmg.fill();
+    </script>
+    
+    <p>生成完成！右键点击图片并选择"另存为"保存到 assets 文件夹</p>
+</body>
+</html>

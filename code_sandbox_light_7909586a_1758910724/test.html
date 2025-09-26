@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>游戏测试</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #333;
+            color: white;
+        }
+        #status {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.8);
+            padding: 10px;
+            border-radius: 5px;
+            z-index: 1000;
+        }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border: 1px solid #666;
+        }
+    </style>
+</head>
+<body>
+    <div id="status">
+        <div>游戏状态: <span id="gameState">未启动</span></div>
+        <div>敌人数量: <span id="enemyCount">0</span></div>
+        <div>子弹数量: <span id="bulletCount">0</span></div>
+        <div>对象池状态: <span id="poolStatus">-</span></div>
+        <button onclick="startTest()">开始游戏测试</button>
+        <button onclick="spawnEnemyManual()">手动生成敌人</button>
+        <button onclick="toggleDebug()">切换调试模式</button>
+    </div>
+    
+    <canvas id="gameCanvas"></canvas>
+    
+    <script src="js/config.js"></script>
+    <script src="js/game.js"></script>
+    <script>
+        // 测试脚本
+        function updateStatus() {
+            if (window.game) {
+                document.getElementById('gameState').textContent = game.state;
+                document.getElementById('enemyCount').textContent = game.enemies.length;
+                document.getElementById('bulletCount').textContent = game.bullets.length;
+                
+                // 检查对象池状态
+                let activeEnemies = 0;
+                for (let enemy of game.enemyPool.pool) {
+                    if (enemy.active) activeEnemies++;
+                }
+                document.getElementById('poolStatus').textContent = 
+                    `活跃: ${activeEnemies}/${game.enemyPool.pool.length}`;
+            }
+            requestAnimationFrame(updateStatus);
+        }
+        
+        function startTest() {
+            if (window.game) {
+                // 直接开始游戏
+                game.currentHero = 'jiahao';
+                game.startGame();
+                console.log('游戏已启动，状态:', game.state);
+                console.log('敌人生成器状态:', game.enemySpawner.active);
+            }
+        }
+        
+        function spawnEnemyManual() {
+            if (window.game && game.state === 'playing') {
+                const enemy = game.enemyPool.get();
+                if (enemy) {
+                    enemy.reset(CONFIG.canvas.width, 300, 3);
+                    game.enemies.push(enemy);
+                    console.log('手动生成敌人成功，当前敌人数:', game.enemies.length);
+                } else {
+                    console.log('对象池中没有可用的敌人');
+                }
+            }
+        }
+        
+        function toggleDebug() {
+            CONFIG.debug.showHitboxes = !CONFIG.debug.showHitboxes;
+            console.log('调试模式:', CONFIG.debug.showHitboxes);
+        }
+        
+        // 启动状态监控
+        updateStatus();
+    </script>
+</body>
+</html>

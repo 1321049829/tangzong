@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>沙漠英雄传 - Desert Heroes</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- 游戏画布 -->
+    <canvas id="gameCanvas"></canvas>
+    
+    <!-- 开始屏幕 -->
+    <div id="startScreen" class="screen active">
+        <div class="screen-content">
+            <div class="game-logo">
+                <h1 class="game-title">
+                    <span class="title-zh">沙漠英雄传</span>
+                    <span class="title-en">Desert Heroes</span>
+                </h1>
+                <div class="title-decoration">★ ★ ★</div>
+            </div>
+            
+            <div class="character-select">
+                <h2 class="select-title">选择你的英雄</h2>
+                <div class="character-cards">
+                    <div class="character-card selected" data-hero="jiahao">
+                        <div class="character-avatar">
+                            <canvas id="jiahaoAvatar" width="150" height="150"></canvas>
+                        </div>
+                        <div class="character-info">
+                            <h3>嘉豪</h3>
+                            <div class="character-weapon">🔫 手枪侠客</div>
+                            <div class="character-stats">
+                                <div class="stat">
+                                    <span class="stat-icon">⚔️</span>
+                                    <span class="stat-bar" style="width: 90%"></span>
+                                    <span class="stat-label">伤害</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-icon">⚡</span>
+                                    <span class="stat-bar" style="width: 50%"></span>
+                                    <span class="stat-label">射速</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="character-card" data-hero="yuanyuan">
+                        <div class="character-avatar">
+                            <canvas id="yuanyuanAvatar" width="150" height="150"></canvas>
+                        </div>
+                        <div class="character-info">
+                            <h3>媛媛</h3>
+                            <div class="character-weapon">🔥 机枪女王</div>
+                            <div class="character-stats">
+                                <div class="stat">
+                                    <span class="stat-icon">⚔️</span>
+                                    <span class="stat-bar" style="width: 60%"></span>
+                                    <span class="stat-label">伤害</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-icon">⚡</span>
+                                    <span class="stat-bar" style="width: 95%"></span>
+                                    <span class="stat-label">射速</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn-primary" id="startBtn">
+                <span class="btn-icon-left">🎮</span>
+                开始冒险
+                <span class="btn-icon-right">➤</span>
+            </button>
+            
+            <div class="controls-hint">
+                <div class="control-grid">
+                    <div class="control-item">
+                        <span class="control-key">A/D</span>
+                        <span class="control-desc">移动</span>
+                    </div>
+                    <div class="control-item">
+                        <span class="control-key">W</span>
+                        <span class="control-desc">跳跃</span>
+                    </div>
+                    <div class="control-item">
+                        <span class="control-key">J</span>
+                        <span class="control-desc">射击</span>
+                    </div>
+                    <div class="control-item">
+                        <span class="control-key">Q</span>
+                        <span class="control-desc">切换</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 游戏UI层 -->
+    <div id="gameUI" class="hidden">
+        <!-- 顶部信息栏 -->
+        <div class="top-bar">
+            <div class="left-info">
+                <div class="hero-avatar">
+                    <img id="heroAvatar" src="assets/jiahao.png" alt="hero">
+                    <div class="weapon-icon" id="weaponIcon">🔫</div>
+                </div>
+                <div class="score-info">
+                    <div>击毁: <span id="score">0</span></div>
+                    <div>连击: <span id="combo">0</span></div>
+                </div>
+            </div>
+            <div class="center-info">
+                <div class="timer">
+                    <span id="timer">03:00</span>
+                </div>
+            </div>
+            <div class="right-info">
+                <div class="lives">
+                    ❤️ <span id="lives">3</span>
+                </div>
+                <button id="pauseBtn" class="btn-icon">⏸️</button>
+                <button id="muteBtn" class="btn-icon">🔊</button>
+                <button id="debugBtn" class="btn-icon">🔧</button>
+            </div>
+        </div>
+        
+        <!-- 切换角色冷却提示 -->
+        <div id="switchCooldown" class="cooldown-hint hidden">
+            切换冷却中...
+        </div>
+    </div>
+    
+    <!-- 暂停菜单 -->
+    <div id="pauseScreen" class="screen hidden">
+        <div class="screen-content">
+            <div class="pause-header">
+                <span class="pause-icon">⏸️</span>
+                <h2>游戏暂停</h2>
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" id="resumeBtn">
+                    <span class="btn-icon-left">▶️</span>
+                    继续游戏
+                </button>
+                <button class="btn-secondary" id="restartBtn">
+                    <span class="btn-icon-left">🔄</span>
+                    重新开始
+                </button>
+                <button class="btn-secondary" id="quitBtn">
+                    <span class="btn-icon-left">🏠</span>
+                    返回主菜单
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 游戏结束屏幕 -->
+    <div id="gameOverScreen" class="screen hidden">
+        <div class="screen-content">
+            <div class="game-over-header">
+                <h2 id="gameOverTitle">任务完成</h2>
+                <div class="score-stars">
+                    <span class="star">⭐</span>
+                    <span class="star">⭐</span>
+                    <span class="star">⭐</span>
+                </div>
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-icon">🏆</span>
+                    <span class="stat-label">击毁敌人</span>
+                    <span class="stat-value" id="finalScore">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">🎯</span>
+                    <span class="stat-label">命中率</span>
+                    <span class="stat-value" id="accuracy">0%</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">🔥</span>
+                    <span class="stat-label">最高连击</span>
+                    <span class="stat-value" id="maxCombo">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">⏱️</span>
+                    <span class="stat-label">生存时间</span>
+                    <span class="stat-value" id="survivalTime">00:00</span>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" id="playAgainBtn">
+                    <span class="btn-icon-left">🔄</span>
+                    再来一局
+                </button>
+                <button class="btn-secondary" id="mainMenuBtn">
+                    <span class="btn-icon-left">🏠</span>
+                    返回主菜单
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 移动端虚拟按键 -->
+    <div id="mobileControls" class="mobile-controls hidden">
+        <div class="control-left">
+            <button class="control-btn" data-action="left">←</button>
+            <button class="control-btn" data-action="right">→</button>
+        </div>
+        <div class="control-right">
+            <button class="control-btn control-jump" data-action="jump">↑</button>
+            <button class="control-btn control-shoot" data-action="shoot">🔫</button>
+            <button class="control-btn control-switch" data-action="switch">Q</button>
+        </div>
+    </div>
+    
+    <!-- 加载脚本 -->
+    <script src="js/config.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
